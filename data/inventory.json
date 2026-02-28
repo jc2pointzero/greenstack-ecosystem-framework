@@ -1,0 +1,21 @@
+[
+  { "name": "General Hydroponics FloraSeries - FloraMicro", "category": "Base Nutrients", "notes": "5-0-1 Base nutrition for all stages", "unit": "Gallon" },
+  { "name": "General Hydroponics FloraSeries - FloraBloom", "category": "Base Nutrients", "notes": "0-5-4 Specialized for flowering stage", "unit": "Gallon" },
+  { "name": "General Hydroponics FloraSeries - FloraGro", "category": "Base Nutrients", "notes": "2-1-6 Specialized for vegetative growth", "unit": "Gallon" },
+  { "name": "Botanicare Cal-Mag Plus", "category": "Additives", "notes": "Iron, Calcium, and Magnesium supplement", "unit": "Quart" },
+  { "name": "Advanced Nutrients Big Bud", "category": "Additives", "notes": "Liquid bloom booster for mid-flower", "unit": "Liter" },
+  { "name": "Advanced Nutrients Overdrive", "category": "Additives", "notes": "Late-stage flower ripening agent", "unit": "Liter" },
+  { "name": "Mammoth P", "category": "Microbial", "notes": "Phosphorus mobilizing beneficial bacteria", "unit": "250ml" },
+  { "name": "Great White Mycorrhizae", "category": "Microbial", "notes": "Beneficial fungi for root health", "unit": "8oz Powder" },
+  { "name": "BlueLab PH Up", "category": "pH Management", "notes": "Potassium Hydroxide solution", "unit": "Quart" },
+  { "name": "BlueLab PH Down", "category": "pH Management", "notes": "Phosphoric Acid solution", "unit": "Quart" },
+  { "name": "Lost Coast Plant Therapy", "category": "IPM", "notes": "Organic insecticide and fungicide", "unit": "Quart" },
+  { "name": "Azamax", "category": "IPM", "notes": "Broad-spectrum pest control (Neem based)", "unit": "16oz" },
+  { "name": "Yellow Sticky Traps", "category": "IPM", "notes": "Gnat and flying pest monitoring", "unit": "Pack of 20" },
+  { "name": "Gro-Pro Net Pots - 3 inch", "category": "Consumables", "notes": "Replacement pots for hydroponic lids", "unit": "Pack of 50" },
+  { "name": "Rockwool Starter Plugs", "category": "Consumables", "notes": "Standard 1.5 inch cubes", "unit": "Case of 98" },
+  { "name": "Hydroton Expanded Clay Pebbles", "category": "Consumables", "notes": "Sterile grow medium", "unit": "50 Liter Bag" },
+  { "name": "TrimTray Replacement Screen", "category": "Harvest", "notes": "150-micron stainless steel screen", "unit": "1 Each" },
+  { "name": "Boveda 62% Humidity Packs", "category": "Curing", "notes": "Size 67 for large curing jars", "unit": "Pack of 10" },
+  { "name": "Precision Curved Pruning Shears", "category": "Tools", "notes": "Stainless steel bypass trimmers", "unit": "1 Pair" }
+]

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenStack 3.0 | Admin Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #020617; color: #f8fafc; }
+        .glass { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(51, 65, 85, 0.5); }
+        .drag-over { border-color: #10b981 !important; background: rgba(16, 185, 129, 0.1) !important; }
+    </style>
+</head>
+<body class="min-h-screen p-8">
+    <div class="max-w-4xl mx-auto">
+        <header class="mb-12 border-b border-slate-800 pb-8 flex justify-between items-end">
+            <div>
+                <h1 class="text-5xl font-900 text-emerald-500 italic tracking-tighter">ADMIN <span class="text-white">HUB</span></h1>
+                <p class="text-slate-500 font-mono text-[10px] uppercase tracking-[0.4em] mt-2">Bulk Data Synchronization Protocol</p>
+            </div>
+            <a href="/" class="text-xs font-bold text-slate-500 hover:text-emerald-400 transition-colors uppercase tracking-widest">← Back to Dashboard</a>
+        </header>
+
+        <div class="grid grid-cols-1 gap-8">
+            <div class="glass rounded-3xl p-8 shadow-2xl">
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="bg-emerald-500/10 p-3 rounded-2xl">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="text-emerald-500 h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold">Supply Locker Sync</h2>
+                        <p class="text-xs text-slate-500 uppercase tracking-wider">Target Collection: <span class="text-emerald-400 font-mono">supplies</span></p>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div id="dropZone" class="border-2 border-dashed border-slate-800 rounded-2xl p-12 text-center transition-all bg-slate-950/50 cursor-pointer hover:border-emerald-500/50 relative">
+                        <input type="file" id="jsonInput" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept=".json">
+                        <div id="dropZoneText" class="pointer-events-none">
+                            <p class="text-sm font-medium text-slate-400">Drag & Drop <span class="text-emerald-500 font-bold">inventory.json</span> or click here</p>
+                            <p class="text-[10px] text-slate-600 uppercase mt-2">Validated JSON Required</p>
+                        </div>
+                    </div>
+
+                    <div id="previewArea" class="hidden h-48 bg-slate-950 rounded-xl border border-slate-800 p-4 font-mono text-[10px] overflow-y-auto text-emerald-400/70"></div>
+
+                    <button id="syncBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-black py-4 rounded-2xl text-xs uppercase tracking-[0.2em] shadow-lg transition-all active:scale-[0.98]">
+                        Start Supply Sync
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Direct CDN imports to ensure standard compliance
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // IMPORTANT: Replace the empty object below with your actual firebaseConfig from your project
+        const firebaseConfig = {
+            // apiKey: "...", etc.
+        };
+
+        // Initialize Firebase specifically for this Admin Page
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const dropZone = document.getElementById('dropZone');
+        const jsonInput = document.getElementById('jsonInput');
+        const previewArea = document.getElementById('previewArea');
+        const syncBtn = document.getElementById('syncBtn');
+        const dropZoneText = document.getElementById('dropZoneText');
+        
+        let jsonData = null;
+
+        // Prevent browser from opening the JSON file in a new tab when dropped
+        window.addEventListener("dragover", e => e.preventDefault(), false);
+        window.addEventListener("drop", e => e.preventDefault(), false);
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-over');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            handleFile(e.dataTransfer.files[0]);
+        });
+
+        jsonInput.addEventListener('change', (e) => {
+            handleFile(e.target.files[0]);
+        });
+
+        function handleFile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    jsonData = JSON.parse(e.target.result);
+                    previewArea.innerText = JSON.stringify(jsonData, null, 2);
+                    previewArea.classList.remove('hidden');
+                    dropZoneText.innerHTML = `<p class="text-emerald-500 font-bold uppercase tracking-widest">File Loaded: ${file.name}</p>`;
+                } catch (err) {
+                    alert("Sync Failure: The selected file is not valid JSON.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        syncBtn.onclick = async () => {
+            if (!jsonData) return alert("Please load your inventory.json first.");
+            
+            const items = Array.isArray(jsonData) ? jsonData : [jsonData];
+            syncBtn.disabled = true;
+            syncBtn.innerText = "UPLOADING TO SMYRNA HUB...";
+
+            try {
+                // Using a sequential loop for better reliability in root-level scripts
+                for (const item of items) {
+                    if (!item.name) continue;
+
+                    // Standardize the Document ID (lowercase, underscores for spaces)
+                    const docId = item.name.toLowerCase().trim().replace(/\s+/g, '_');
+                    
+                    await setDoc(doc(db, "supplies", docId), {
+                        name: item.name,
+                        category: item.category || 'Uncategorized',
+                        notes: item.notes || '',
+                        unit: item.unit || 'unit',
+                        lastUpdated: new Date().toISOString()
+                    });
+                }
+                
+                syncBtn.innerText = "SYNC SUCCESSFUL";
+                alert(`SUCCESS: ${items.length} items synced to the Supply Locker.`);
+                
+            } catch (err) {
+                console.error("Critical Sync Error:", err);
+                alert("Upload failed. Verify your Firebase Config and console logs.");
+                syncBtn.innerText = "RETRY SYNC";
+            } finally {
+                syncBtn.disabled = false;
+            }
+        };
+    </script>
+</body>
+</html>
